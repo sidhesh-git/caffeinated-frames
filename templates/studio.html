@@ -161,7 +161,9 @@ li.up .rm:hover,li.up .rm.armed{color:var(--safelight);border-color:var(--safeli
 .studio{position:static;min-height:100vh;height:100vh}
 .studio a.st-x{font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid #3a3835;padding:10px 12px}
 .st-next{border:1px solid var(--rule);background:#151412;padding:16px;margin-top:8px}
-.st-next[hidden],.up-link[hidden],.hint[hidden],li[hidden]{display:none}
+.st-next[hidden],#ghForm[hidden],#ghForget[hidden],#stDl[hidden],.up-link[hidden],.hint[hidden],li[hidden]{display:none}
+.gh-state{margin:0 0 12px;font-size:14px;color:#cfcac1}
+.gh-state.bad{color:var(--safelight)}
 .st-step{margin:0 0 8px;font-size:15px}
 .st-next ol{margin:0 0 14px;padding-left:20px;color:#cfcac1;font-size:14px;display:grid;gap:6px}
 .st-next a:not(.up-link){color:var(--safelight)}
@@ -226,11 +228,26 @@ li.up .rm:hover,li.up .rm.armed{color:var(--safelight);border-color:var(--safeli
         <label class="fld" id="stNewWrap" hidden><span>New series name</span><input type="text" id="stNew" maxlength="40" placeholder="e.g. Monsoon"></label>
       </fieldset>
 
+      <fieldset id="ghSet"><legend>Publishing</legend>
+        <p class="gh-state" id="ghState"></p>
+        <div id="ghForm" hidden>
+          <label class="fld"><span>GitHub token <em>(once per phone)</em></span><input type="password" id="ghTok" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+          <button type="button" class="ghost" id="ghSave">Connect</button>
+        </div>
+        <button type="button" class="ghost small" id="ghForget" hidden>Disconnect this phone</button>
+      </fieldset>
+
       <div class="st-actions">
         <button type="button" class="ghost" id="stAnother">Choose a different photo</button>
+        <button type="button" class="ghost" id="stDl" hidden>Download a copy</button>
         <button type="button" class="primary" id="stPublish">Download edited photo</button>
       </div>
       <p class="st-status" id="stStatus" role="status" aria-live="polite"></p>
+      <div class="st-next" id="stDone" hidden>
+        <p class="st-step"><b>Published.</b> It’s in your repository as <code id="stDonePath"></code>.</p>
+        <p class="hint">Your site rebuilds by itself and shows the photo in about 3 minutes.</p>
+        <a class="up-link" id="stWatch" target="_blank" rel="noopener">Watch it build →</a>
+      </div>
       <div class="st-next" id="stNext" hidden>
         <p class="st-step"><b>Next:</b> add it to your site</p>
         <ol>
@@ -323,7 +340,7 @@ $('#stFile').onchange=e=>{const f=e.target.files[0];if(!f)return;$('#stPickErr')
   const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{E=fresh();E.img=img;$('#stT').value='';$('#stP').value='';$('#stQ').value='';
     const d=new Date(f.lastModified||Date.now());$('#stD').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    $('#stStatus').textContent='';$('#stNext').hidden=true;$('#stPublish').disabled=false;$('#stZoom').value=1;applyPreset('Original');
+    $('#stStatus').textContent='';$('#stNext').hidden=true;$('#stDone').hidden=true;$('#stPublish').disabled=false;$('#stZoom').value=1;applyPreset('Original');
     $('#stPick').hidden=true;$('#stEdit').hidden=false;markChips();rebuild();};
   img.onerror=()=>{$('#stPickErr').textContent="That file couldn't be opened. Try a JPG, PNG or WebP. iPhone HEIC photos need converting first.";};
   img.src=url;};
@@ -341,28 +358,83 @@ async function withMeta(blob,meta){
   const b=new Uint8Array(await blob.arrayBuffer());let pos=2;
   if(b[2]===0xFF&&b[3]===0xE0)pos=4+((b[4]<<8)|b[5]);
   return new Blob([b.slice(0,pos),app,b.slice(pos)],{type:'image/jpeg'});}
-$('#stPublish').onclick=async()=>{
+/* GitHub connection: token kept only in this browser */
+const TK='cf_studio_token';let memTok='';
+function tok(){try{return localStorage.getItem(TK)||memTok;}catch(e){return memTok;}}
+function setTok(v){memTok=v;try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK);}catch(e){}}
+function ghUI(msg,bad){const t=tok(),st=$('#ghState');
+  $('#ghForm').hidden=!!t||!REPO;$('#ghForget').hidden=!t;$('#stDl').hidden=!t;
+  $('#stPublish').textContent=t?'Publish to site':'Download edited photo';
+  st.classList.toggle('bad',!!bad);
+  st.textContent=msg||(!REPO?'Add your repository to github_repo in site.json to publish from here.':
+    t?'Connected to '+REPO+'. Photos publish straight to your site.':
+    'Paste a GitHub token once to publish straight from this phone. Without one, you can still download the photo and upload it on GitHub.');}
+$('#ghSave').onclick=async()=>{const v=$('#ghTok').value.trim();if(!v){ghUI('Paste your token first.',true);return;}
+  ghUI('Checking the token…');
+  try{const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+v,Accept:'application/vnd.github+json'}});
+    if(r.status===401){ghUI('GitHub didn’t accept that token. Copy it again and paste the whole thing.',true);return;}
+    if(!r.ok){ghUI('That token can’t see '+REPO+'. When creating it, pick this repository under “Only select repositories”.',true);return;}
+    setTok(v);$('#ghTok').value='';ghUI();
+  }catch(e){ghUI('Couldn’t reach GitHub. Check your connection and try again.',true);}};
+$('#ghForget').onclick=()=>{setTok('');ghUI();};
+ghUI();
+
+function b64(blob){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob);});}
+async function ghPut(folder,fn,blob,msg){
+  const content=await b64(blob),base=fn.replace(/\.jpg$/,'');
+  for(let n=1;n<=9;n++){
+    const name=n===1?fn:base+'-'+n+'.jpg',path='photos/'+folder+'/'+name;
+    const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path.split('/').map(encodeURIComponent).join('/'),
+      {method:'PUT',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'},body:JSON.stringify({message:msg,content,branch:BRANCH})});
+    if(r.ok)return path;
+    if(r.status===422)continue; // a file with that name already exists: try the next name
+    const e=new Error('github');e.status=r.status;throw e;}
+  const e=new Error('github');e.status=422;throw e;}
+
+function details(){
   const title=$('#stT').value.trim(),status=$('#stStatus');
-  if(!title){status.textContent='Add a title first.';$('#stT').focus();return;}
+  if(!title){status.textContent='Add a title first.';$('#stT').focus();return null;}
   let isNew=$('#stS').value==='__new',folder=$('#stS').value,seriesName=$('#stS').selectedOptions[0].textContent;
-  if(folder==='__new'){const nm=$('#stNew').value.trim();if(!nm){status.textContent='Name the new series first.';$('#stNew').focus();return;}
+  if(isNew){const nm=$('#stNew').value.trim();if(!nm){status.textContent='Name the new series first.';$('#stNew').focus();return null;}
     folder=String(SERIES.length+1).padStart(2,'0')+'-'+slug(nm);seriesName=nm;}
-  const btn=$('#stPublish');btn.disabled=true;
+  const date=$('#stD').value||'';
+  return{title,isNew,folder,seriesName,date,fn:(date?date+'-':'')+slug(title)+'.jpg'};}
+async function makeBlob(d){
+  const full=render(rotated(3000),2400,document.createElement('canvas'),false);
+  return withMeta(await blobOf(full,.92),{title:d.title,place:$('#stP').value.trim(),caption:$('#stQ').value.trim(),date:d.date});}
+
+async function download(){
+  const d=details();if(!d)return;const status=$('#stStatus'),btns=[$('#stPublish'),$('#stDl')];btns.forEach(b=>b.disabled=true);
   try{
-    status.textContent='Rendering full-size image…';
-    const full=render(rotated(3000),2400,document.createElement('canvas'),false);
-    const date=$('#stD').value||'';
-    const blob=await withMeta(await blobOf(full,.92),{title,place:$('#stP').value.trim(),caption:$('#stQ').value.trim(),date});
-    const fn=(date?date+'-':'')+slug(title)+'.jpg';
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove();
+    status.textContent='Rendering full-size image…';const blob=await makeBlob(d);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.fn;document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    status.textContent='Saved.';$('#stFn').textContent=fn;$('#stUpS').textContent='“'+seriesName+'”';$('#stFolder').textContent='photos/'+folder;
-    if(REPO){$('#stUp').href='https://github.com/'+REPO+'/upload/'+BRANCH+'/photos/'+folder;$('#stUp').hidden=false;$('#stNoRepo').hidden=true;$('#stUpLi').hidden=false;$('#stMkLi').hidden=!isNew;$('#stMk').href='https://github.com/'+REPO+'/new/'+BRANCH+'/photos/'+folder+'?filename=.keep';}
+    status.textContent='Saved.';$('#stFn').textContent=d.fn;$('#stUpS').textContent='“'+d.seriesName+'”';$('#stFolder').textContent='photos/'+d.folder;
+    if(REPO){$('#stUp').href='https://github.com/'+REPO+'/upload/'+BRANCH+'/photos/'+d.folder;$('#stUp').hidden=false;$('#stNoRepo').hidden=true;$('#stUpLi').hidden=false;$('#stMkLi').hidden=!d.isNew;$('#stMk').href='https://github.com/'+REPO+'/new/'+BRANCH+'/photos/'+d.folder+'?filename=.keep';}
     else{$('#stMkLi').hidden=true;$('#stUp').hidden=true;$('#stNoRepo').hidden=false;$('#stUpLi').hidden=true;}
-    $('#stNext').hidden=false;$('#stNext').scrollIntoView({block:'nearest'});
+    $('#stDone').hidden=true;$('#stNext').hidden=false;$('#stNext').scrollIntoView({block:'nearest'});
   }catch(e){status.textContent="Couldn't save the photo. Try again, or try a smaller image.";}
-  btn.disabled=false;
-};
+  btns.forEach(b=>b.disabled=false);}
+
+async function publish(){
+  const d=details();if(!d)return;const status=$('#stStatus'),btns=[$('#stPublish'),$('#stDl')];btns.forEach(b=>b.disabled=true);
+  try{
+    status.textContent='Rendering full-size image…';const blob=await makeBlob(d);
+    status.textContent='Publishing to GitHub…';
+    const path=await ghPut(d.folder,d.fn,blob,'Add photo: '+d.title);
+    status.textContent='';$('#stDonePath').textContent=path;$('#stWatch').href='https://github.com/'+REPO+'/actions';
+    $('#stNext').hidden=true;$('#stDone').hidden=false;$('#stDone').scrollIntoView({block:'nearest'});
+  }catch(e){
+    const s=e&&e.status;
+    status.textContent=s===401?'GitHub no longer accepts your token (it may have expired). Tap “Disconnect this phone” and connect a new one.':
+      (s===403||s===404)?'Your token can’t add files to '+REPO+'. Make a new one with Contents set to “Read and write”, then reconnect.':
+      s===422?'A photo with that title already exists in this series. Change the title and try again.':
+      s?'GitHub refused the upload (error '+s+'). Try again in a minute, or use “Download a copy”.':
+      'Couldn’t reach GitHub. Check your connection and try again, or use “Download a copy”.';}
+  btns.forEach(b=>b.disabled=false);}
+
+$('#stPublish').onclick=()=>tok()?publish():download();
+$('#stDl').onclick=download;
 </script>
 </body>
 </html>

@@ -4,8 +4,8 @@ Your photography portfolio, hosted free on GitHub Pages. It holds all 380 photos
 
 When it's live, your site will be at:
 
-- **Portfolio:** `https://YOUR-USERNAME.github.io/caffeinated-frames/`
-- **Studio (your photo editor):** `https://YOUR-USERNAME.github.io/caffeinated-frames/studio/`
+- **Portfolio:** `https://sidhesh-git.github.io/caffeinated-frames/`
+- **Studio (your photo editor):** `https://sidhesh-git.github.io/caffeinated-frames/studio/`
 
 ---
 
@@ -37,21 +37,32 @@ When it's live, your site will be at:
 
 ## Adding a photo (from your phone)
 
-1. Open your **Studio** link. Bookmark it, since it isn't linked from the public site.
-2. **Choose a photo**, then edit it:
+### Once per phone: connect the Studio to GitHub (5 minutes)
+
+The Studio publishes photos straight to your site using a **token**, a key that only lets it add files to this one repository.
+
+1. On github.com, tap your **profile picture** → **Settings** → **Developer settings** (at the very bottom of the menu) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Token name:** `Caffeinated Studio`. **Expiration:** choose how long it lasts (for example, 1 year). When it expires, make a new one.
+3. **Repository access:** choose **Only select repositories** → pick **caffeinated-frames**.
+4. **Permissions** → **Repository permissions** → **Contents** → set to **Read and write**. Leave everything else as it is.
+5. Tap **Generate token**, then **copy** it. GitHub only shows it once.
+6. Open your Studio, choose any photo, scroll to **Publishing**, paste the token and tap **Connect**.
+
+The token is saved only in that phone's browser. Don't share it or paste it anywhere else. If you lose the phone, delete the token on GitHub (same menu as above).
+
+### Every time
+
+1. Open your **Studio** (bookmark it): `https://sidhesh-git.github.io/caffeinated-frames/studio/`
+2. **Choose a photo** and edit it:
    - **Looks:** Original, Mono, Noir, Silver, Golden, Faded
    - **Crop:** 1:1, 4:5, 3:2, 16:9, 9:16 or original, plus zoom and drag to frame
    - **Rotate and flip**
    - **Tone:** exposure, contrast, saturation, warmth, fade, vignette, grain
    - **Hold to see original** compares your edit with the unedited photo.
-3. Add a **title**, plus place, caption, series and month if you like.
-4. Tap **Download edited photo**. The title and caption are saved inside the file.
-5. Tap **Open upload page**, choose the downloaded file, then tap **Commit changes**.
-6. About a minute later, it's on your site.
+3. Add a **title**, plus place, caption, series and month if you like. To start a new series, pick "＋ New series…" and name it.
+4. Tap **Publish to site**. About 3 minutes later, it's live. Tap **Watch it build** to follow along.
 
-**New series:** pick "＋ New series…" in the Studio and name it. Before uploading, the Studio shows an extra **Create folder** step. Do that first.
-
----
+**Not connected, or GitHub is having trouble?** Tap **Download a copy** to save the edited photo to your phone. Then upload it on GitHub into `photos/<series>/` from your laptop.
 
 ## Managing your site
 
