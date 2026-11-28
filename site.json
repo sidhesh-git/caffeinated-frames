@@ -1,0 +1,17 @@
+{
+  "title": "Caffeinated Frames",
+  "handle": "@caffeinatedmoron3",
+  "site_url": "",
+  "github_repo": "",
+  "hero": [
+    "01-stone-shadow/01-flora-fountain.jpg",
+    "02-lines-light/01-under-the-lattice.jpg",
+    "01-stone-shadow/06-the-taj.jpg",
+    "03-fog-leaf-grain/02-above-the-fog.jpg",
+    "05-quiet-objects/02-simpler-times.jpg",
+    "04-golden-hour/01-arabian-sea-sunset.jpg"
+  ],
+  "keeper": "01-stone-shadow/06-the-taj.jpg",
+  "keeper_label": "The Taj, Colaba: keeper",
+  "branch": "main"
+}
