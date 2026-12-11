@@ -2,50 +2,31 @@
   {
     "folder": "01-stone-shadow",
     "title": "Stone & Shadow",
-    "blurb": "Mumbai's heritage quarter, stripped back to light and stone."
+    "blurb": "Heritage stone and old facades, from Mumbai's Fort district to the forts of Jaipur."
   },
   {
     "folder": "02-lines-light",
     "title": "Lines & Light",
-    "blurb": "Domes, lattices and ceilings, from Mumbai to the Gulf."
+    "blurb": "Domes, lattices, glass and ceilings, and the way light falls across them."
   },
   {
     "folder": "03-fog-leaf-grain",
     "title": "Fog, Leaf & Grain",
-    "blurb": "Weather, plants and texture, mostly in monochrome."
+    "blurb": "Plants, weather, sea and texture, mostly in monochrome."
   },
   {
     "folder": "04-golden-hour",
     "title": "Golden Hour",
-    "blurb": "The few times colour won the argument."
+    "blurb": "Sunsets, sunrises and the skies in between: when colour wins the argument."
   },
   {
     "folder": "05-quiet-objects",
     "title": "Quiet Objects",
-    "blurb": "Cafés, coffee and the small things on the table."
+    "blurb": "Coffee, cafés and the small things on the table."
   },
   {
-    "folder": "06-feed-2026",
-    "title": "From the Feed · 2026",
-    "blurb": "Everything else from the feed this year, in the order it was posted.",
-    "nav_label": "Archive"
-  },
-  {
-    "folder": "07-feed-2025-jul-dec",
-    "title": "From the Feed · Jul–Dec 2025",
-    "blurb": "",
-    "nav": false
-  },
-  {
-    "folder": "08-feed-2025-jan-jun",
-    "title": "From the Feed · Jan–Jun 2025",
-    "blurb": "",
-    "nav": false
-  },
-  {
-    "folder": "09-feed-2024",
-    "title": "From the Feed · Dec 2024",
-    "blurb": "Where the feed began.",
-    "nav": false
+    "folder": "10-streets",
+    "title": "Streets",
+    "blurb": "Street life, signs, lamp posts and city nights: the walk between the destinations."
   }
 ]

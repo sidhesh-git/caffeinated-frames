@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "_site")
 E = html.escape
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp")
+SHOW_FIRST = 12  # featured series show this many photos, then a "Show all" button
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
 
@@ -70,7 +71,10 @@ def main():
     os.makedirs(os.path.join(OUT, "img"))
     series, n, years, by_path = [], 0, [], {}
     for folder in order:
-        files = sorted(f for f in os.listdir(os.path.join(pdir, folder)) if f.lower().endswith(IMG_EXT))
+        files = [f for f in os.listdir(os.path.join(pdir, folder)) if f.lower().endswith(IMG_EXT)]
+        # hand-numbered picks (01-, 02-…) lead in number order; everything else follows, newest first
+        picked = sorted(f for f in files if re.match(r"\d{1,3}-(?!\d{2}-)", f) and not re.match(r"\d{4}-\d{2}", f))
+        files = picked + sorted((f for f in files if f not in picked), reverse=True)
         if not files:
             continue
         info = known.get(folder, {})
@@ -134,7 +138,9 @@ def main():
                 cards.append(f'<li><button {attrs}>{img}</button></li>')
             else:
                 q = f'<q>{E(p["caption"])}</q>' if p["caption"] else ""
-                cards.append(f'<li><button {attrs}>{img}</button><div class="cap"><span class="tt">{E(p["title"])}</span>'
+                tt = f'<span class="tt">{E(p["title"])}</span>' if p["title"] != "Untitled" else ""
+                more = ' class="more"' if len(cards) >= SHOW_FIRST else ""
+                cards.append(f'<li{more}><button {attrs}>{img}</button><div class="cap">{tt}'
                              f'<span class="mt">{E(meta)}</span>{q}</div></li>')
         if s["compact"]:
             archive.append(f'<section class="period" id="{E(s["id"])}"><header class="ph-head"><h3>{E(s["title"].split("·")[-1].strip())}</h3>'
@@ -145,7 +151,9 @@ def main():
             featured.append(f'<section class="series" id="{E(s["id"])}"><header class="sh">'
                             f'<span class="idx">{len(featured)+1:02d}</span><h2>{E(s["title"])}</h2>{blurb}'
                             f'<span class="count">{k} photo{"s" if k != 1 else ""}</span></header>'
-                            f'<ul class="grid">{"".join(cards)}</ul></section>')
+                            f'<ul class="grid">{"".join(cards)}</ul>'
+                            + (f'<button class="more-btn" type="button" aria-expanded="false" data-n="{k}">Show all {k} photos</button>' if k > SHOW_FIRST else "")
+                            + '</section>')
     secs = featured + archive
     archive_total = sum(len(s["photos"]) for s in series if s["compact"])
 
@@ -176,6 +184,8 @@ def main():
         "{{SECTIONS}}": "".join(secs),
     }
     page = open(os.path.join(ROOT, "templates", "index.html"), encoding="utf-8").read()
+    if not archive:  # no archive folders left: drop the archive block from the page
+        page = re.sub(r"<!--ARCHIVE-->.*?<!--/ARCHIVE-->", "", page, flags=re.S)
     for k, v in rep.items():
         page = page.replace(k, v)
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page)

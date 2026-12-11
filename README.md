@@ -1,6 +1,6 @@
 # Caffeinated Frames
 
-Your photography portfolio, hosted free on GitHub Pages. It holds all 380 photos from your 259 Instagram posts (every photo in your carousels included): 40 featured shots in five curated series, then the other 340 in posting order under "From the Feed". It doesn't depend on Claude or any other service. Anyone with the link can view it, no sign-in needed.
+Your photography portfolio, hosted free on GitHub Pages. It holds all 380 photos from your 259 Instagram posts (every photo in your carousels included), sorted into six series, plus everything you add through the Studio. It doesn't depend on Claude or any other service. Anyone with the link can view it, no sign-in needed.
 
 When it's live, your site will be at:
 
@@ -69,10 +69,12 @@ The token is saved only in that phone's browser. Don't share it or paste it anyw
 | To… | Do this on GitHub |
 |---|---|
 | Remove a photo | Open it in `photos/<series>/` → **…** menu → **Delete file** → Commit |
-| Reorder photos in a series | Photos sort by file name. Rename files (`01-…`, `02-…`) to change the order |
+| Reorder photos in a series | Files named `01-…`, `02-…` come first, in number order; everything else follows, newest first. Rename a file with a number to pin it near the top |
 | Rename a series or add its description | Edit `series.json` |
-| Fix a title or caption in the "From the Feed" sections | Edit `_captions.json` inside that series' folder. Titles came from your Instagram captions; posts with only hashtags are "Untitled" |
-| Hide a series from the top menu | Add `"nav": false` to it in `series.json` (the Feed sections share one "Archive" link) |
+| Fix a title or caption of an Instagram photo | Edit `_captions.json` inside that series' folder. Titles came from your Instagram captions; posts with only hashtags have no title |
+| Move a photo to another series | Move the file into the other folder (in GitHub Desktop's folder on your laptop). For Instagram photos, also move its line from the old folder's `_captions.json` to the new one's |
+| Show more or fewer photos before "Show all" | Change `SHOW_FIRST = 12` near the top of `scripts/build.py` |
+| Hide a series from the top menu | Add `"nav": false` to it in `series.json` |
 | Reorder series | Change the order in `series.json`, or rename folders (`01-…`, `02-…`) |
 | Change the contact-sheet photos or the circled keeper | Edit `hero`, `keeper` and `keeper_label` in `site.json` |
 | Change the site name or your handle | Edit `title` and `handle` in `site.json` |
