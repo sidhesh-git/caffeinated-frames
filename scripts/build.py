@@ -106,7 +106,8 @@ def main():
             by_path[f"{folder}/{fn}"] = p
         series.append(dict(id=re.sub(r"^\d+-", "", folder) or folder, title=title,
                            blurb=info.get("blurb", ""), photos=photos,
-                           nav=info.get("nav", True), nav_label=info.get("nav_label") or title))
+                           nav=info.get("nav", True), nav_label=info.get("nav_label") or title,
+                           compact=info.get("compact", "-feed-" in f"-{folder}-")))
 
     total = n
     # contact-sheet strip: photos named in site.json, else the first of each series
@@ -120,24 +121,33 @@ def main():
         return (f'<figure class="frame{mark}"><img src="{p["src"]}_t.jpg" alt="{E(p["title"])}" '
                 f'width="{p["w"]}" height="{p["h"]}"><figcaption><span>▸ {i+1}</span><span>{i+1}A</span></figcaption></figure>')
 
-    secs = []
+    featured, archive = [], []
     for si, s in enumerate(series):
+        k = len(s["photos"])
         cards = []
         for p in s["photos"]:
             meta = " · ".join(x for x in [p["place"], p["date"]] if x)
-            q = f'<q>{E(p["caption"])}</q>' if p["caption"] else ""
-            cards.append(
-                f'<li><button class="ph" type="button" data-big="{p["src"]}.jpg" data-no="{p["no"]}" '
-                f'data-t="{E(p["title"])}" data-m="{E(meta)}" aria-label="Open {E(p["title"])}">'
-                f'<img src="{p["src"]}_t.jpg" alt="{E(p["title"])}" width="{p["w"]}" height="{p["h"]}" loading="lazy"></button>'
-                f'<div class="cap"><span class="no">{p["no"]}</span><span class="tt">{E(p["title"])}</span>'
-                f'<span class="mt">{E(meta)}</span>{q}</div></li>')
-        k = len(s["photos"])
-        blurb = f'<p>{E(s["blurb"])}</p>' if s["blurb"] else ""
-        secs.append(
-            f'<section class="series" id="{E(s["id"])}"><header class="sh"><span class="roll">Roll {si+1:02d} / {len(series):02d}</span>'
-            f'<h2>{E(s["title"])}</h2>{blurb}<span class="count">{k} frame{"s" if k != 1 else ""}</span></header>'
-            f'<ul class="grid">{"".join(cards)}</ul></section>')
+            attrs = (f'class="ph" type="button" data-big="{p["src"]}.jpg" data-no="{p["no"]}" '
+                     f'data-t="{E(p["title"])}" data-m="{E(meta)}" data-q="{E(p["caption"])}" aria-label="Open {E(p["title"])}"')
+            img = f'<img src="{p["src"]}_t.jpg" alt="{E(p["title"])}" width="{p["w"]}" height="{p["h"]}" loading="lazy">'
+            if s["compact"]:
+                cards.append(f'<li><button {attrs}>{img}</button></li>')
+            else:
+                q = f'<q>{E(p["caption"])}</q>' if p["caption"] else ""
+                cards.append(f'<li><button {attrs}>{img}</button><div class="cap"><span class="tt">{E(p["title"])}</span>'
+                             f'<span class="mt">{E(meta)}</span>{q}</div></li>')
+        if s["compact"]:
+            archive.append(f'<section class="period" id="{E(s["id"])}"><header class="ph-head"><h3>{E(s["title"].split("·")[-1].strip())}</h3>'
+                           f'<span class="count">{k} photo{"s" if k != 1 else ""}</span></header>'
+                           f'<ul class="grid compact">{"".join(cards)}</ul></section>')
+        else:
+            blurb = f'<p>{E(s["blurb"])}</p>' if s["blurb"] else ""
+            featured.append(f'<section class="series" id="{E(s["id"])}"><header class="sh">'
+                            f'<span class="idx">{len(featured)+1:02d}</span><h2>{E(s["title"])}</h2>{blurb}'
+                            f'<span class="count">{k} photo{"s" if k != 1 else ""}</span></header>'
+                            f'<ul class="grid">{"".join(cards)}</ul></section>')
+    secs = featured + archive
+    archive_total = sum(len(s["photos"]) for s in series if s["compact"])
 
     t = site.get("title", "Photographs")
     words = t.split()
@@ -157,7 +167,11 @@ def main():
         "{{YEARS}}": years_txt, "{{TOTAL}}": str(total), "{{ROLLS}}": str(len(series)),
         "{{KEEPER}}": E(site.get("keeper_label") or (keeper["title"] if keeper else "")),
         "{{YEAR}}": str(datetime.now().year), "{{HANDLE}}": E(site.get("handle", "")),
-        "{{NAV}}": "".join(f'<a href="#{E(s["id"])}">{E(s["nav_label"])}</a>' for s in series if s["nav"]),
+        "{{NAV}}": "".join(f'<a href="#{E(s["id"])}">{E(s["nav_label"])}</a>' for s in series if s["nav"] and not s["compact"])
+                   + ('<a href="#archive">Archive</a>' if archive else "") + '<a href="#about">About</a>',
+        "{{ARCHIVE_NAV}}": "".join(f'<a href="#{E(s["id"])}">{E(s["title"].split("·")[-1].strip())}</a>' for s in series if s["compact"]),
+        "{{SERIES_COUNT}}": str(len(featured)), "{{FEATURED}}": "".join(featured), "{{ARCHIVE}}": "".join(archive),
+        "{{ARCHIVE_TOTAL}}": str(archive_total), "{{FEATURED_TOTAL}}": str(total - archive_total),
         "{{STRIP}}": "".join(frame(p, i) for i, p in enumerate(hero[:6])),
         "{{SECTIONS}}": "".join(secs),
     }

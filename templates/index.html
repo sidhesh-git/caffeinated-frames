@@ -6,154 +6,205 @@
 <title>{{TITLE}}</title>
 <meta name="description" content="{{DESC}}">
 {{OG}}
+<meta name="theme-color" content="#131314">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout idea: a darkroom. Charcoal sheet, photographs as contact-sheet frames, one safelight-red grease-pencil mark. */
+/* Layout idea: a quiet gallery wall. Graphite room, warm-white type, one latte accent used sparingly.
+   Featured series get space and captions; the archive is a calm, dense contact grid. */
 :root{
-  --paper:#141312;      /* darkroom charcoal */
-  --sheet:#1c1b19;      /* contact sheet */
-  --ink:#ece8e1;        /* print white, slightly warm */
-  --muted:#8f8a82;      /* edge-print grey */
-  --rule:#2e2c29;
-  --safelight:#d2452f;  /* grease pencil / safelight */
-  --display:"Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
-  --body:"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --bg:#131314;        /* graphite */
+  --raise:#1b1b1d;     /* image backing, panels */
+  --text:#ebe7e1;      /* warm white */
+  --muted:#9b968f;     /* secondary text */
+  --line:#2a2a2d;      /* hairlines */
+  --accent:#c9a27e;    /* latte: the one colour that pops */
+  --display:"Gloock", "Didot", Georgia, serif;
+  --body:"Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.65 var(--body);-webkit-font-smoothing:antialiased}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--safelight);outline-offset:3px}
-.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+.label{font:600 12px/1.2 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
-/* top bar */
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:56px;flex-wrap:wrap}
-.mark{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
-.mark b{color:var(--safelight);font-weight:500}
-.top nav{display:flex;gap:20px;flex-wrap:wrap;font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:8px 0}
-.top nav a{text-decoration:none;color:var(--muted)}
-.top nav a:hover{color:var(--ink)}
+/* header */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;min-height:60px}
+.mark{font:400 20px/1 var(--display);text-decoration:none;white-space:nowrap}
+.mark b{font-weight:400;color:var(--accent)}
+.top nav{display:flex;gap:22px;overflow-x:auto;min-width:0;scrollbar-width:none;margin-left:auto;padding:4px 0}
+@media (max-width:900px){.top nav{mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{font:500 14px/1 var(--body);color:var(--muted);text-decoration:none;white-space:nowrap;padding:8px 0}
+.top nav a:hover{color:var(--text)}
+@media (max-width:900px){.top nav a:last-child{padding-right:24px}}
+@media (max-width:640px){.top .wrap{gap:16px}.mark{font-size:18px}}
 
 /* hero */
-.hero{padding:clamp(48px,9vw,112px) 0 48px}
-.hero .eyebrow{font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 28px}
-.hero h1{font:400 clamp(48px,9.5vw,132px)/.92 var(--display);letter-spacing:-.02em;margin:0;text-wrap:balance}
-.hero h1 i{font-style:italic;font-weight:400}
-.hero h1 .red{color:var(--safelight)}
-.hero .lede{max-width:56ch;margin:32px 0 0;color:#c9c4bb;font-size:18px}
-.strip{margin-top:56px;background:var(--sheet);border:1px solid var(--rule);padding:18px 18px 10px;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow:hidden}
+.hero{padding-block:clamp(56px,10vw,120px) clamp(40px,6vw,64px)}
+.hero h1{font:400 clamp(44px,8vw,104px)/.98 var(--display);letter-spacing:-.015em;margin:18px 0 0;text-wrap:balance;max-width:15ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lede{max-width:54ch;margin:28px 0 0;color:#c9c4bc;font-size:clamp(17px,1.6vw,19px)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:28px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.facts b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.strip{margin-top:clamp(40px,6vw,64px);display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 .frame{margin:0;position:relative}
-.frame img{aspect-ratio:1;object-fit:cover;width:100%;filter:grayscale(1) contrast(1.05)}
-.frame figcaption{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);color:#6d6862;padding:8px 2px 0;letter-spacing:.08em}
-.frame.marked::after{content:"";position:absolute;inset:-9px -9px 9px -9px;border:2.5px solid var(--safelight);border-radius:46% 54% 50% 48%/52% 46% 54% 48%;transform:rotate(-4deg);pointer-events:none;animation:draw .9s .4s ease-out both}
+.frame img{aspect-ratio:1;object-fit:cover;width:100%;filter:grayscale(1);border-radius:2px;background:var(--raise)}
 .frame.marked img{filter:none}
-@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.strip-note{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:400 11px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:12px}
-.strip-note .pick{color:var(--safelight)}
-@media (max-width:640px){.strip{grid-template-columns:repeat(3,1fr)}}
+.frame.marked::after{content:"";position:absolute;inset:-8px;border:2px solid var(--accent);border-radius:47% 53% 50% 48%/52% 47% 53% 48%;transform:rotate(-3deg);pointer-events:none}
+.frame figcaption{display:none}
+.strip-note{margin-top:14px;font-size:13px;color:var(--muted)}
+.strip-note span{color:var(--accent)}
+@media (max-width:640px){.strip{grid-template-columns:repeat(3,1fr);gap:8px}}
 
-/* series */
-.series{padding:72px 0 24px;border-top:1px solid var(--rule);scroll-margin-top:60px}
-.sh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:end;margin-bottom:36px}
-.sh .roll{grid-column:1/-1;font:400 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--safelight)}
-.sh h2{font:400 clamp(36px,5.5vw,68px)/1 var(--display);margin:6px 0 0;letter-spacing:-.01em;text-wrap:balance}
-.sh p{grid-column:1;margin:8px 0 0;color:#b9b4ab;max-width:52ch}
-.sh .count{grid-column:2;grid-row:2/4;align-self:end;font:400 12px/1 var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-variant-numeric:tabular-nums}
-.grid{list-style:none;margin:0;padding:0;columns:3 300px;column-gap:28px}
-.grid li{break-inside:avoid;margin:0 0 36px}
-.ph{all:unset;cursor:zoom-in;display:block;width:100%;background:var(--sheet)}
-.ph img{width:100%;transition:filter .3s,transform .3s}
-.ph:hover img{filter:brightness(1.07)}
-.ph:focus-visible{outline:2px solid var(--safelight);outline-offset:4px}
-.cap{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding-top:12px}
-.cap .no{font:500 11px/1.5 var(--mono);color:var(--safelight);grid-row:1/4;padding-top:3px}
-.cap .tt{font:500 15px/1.4 var(--body)}
-.cap .mt{font:400 11px/1.5 var(--mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
-.cap q{font:italic 400 15px/1.45 var(--display);color:#bdb8af;margin-top:4px}
-.cap q::before{content:"“"}.cap q::after{content:"”"}
+/* featured series */
+.series{padding:clamp(56px,8vw,96px) 0 8px;border-top:1px solid var(--line);scroll-margin-top:64px}
+.sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 20px;align-items:baseline;margin-bottom:clamp(28px,4vw,44px)}
+.sh .idx{font:600 13px/1 var(--body);color:var(--accent);font-variant-numeric:tabular-nums}
+.sh h2{font:400 clamp(32px,4.6vw,54px)/1.05 var(--display);margin:0;text-wrap:balance}
+.sh .count{font-size:14px;color:var(--muted);white-space:nowrap;grid-column:3;grid-row:1}
+.sh p{grid-column:2/4;margin:4px 0 0;color:#bdb8b0;max-width:56ch}
+@media (max-width:640px){.sh{grid-template-columns:auto minmax(0,1fr)}.sh .count{grid-column:2;grid-row:auto}.sh p{grid-column:2}}
+.grid{list-style:none;margin:0;padding:0;columns:3 280px;column-gap:28px}
+.grid li{break-inside:avoid;margin:0 0 32px}
+.ph{all:unset;display:block;width:100%;cursor:zoom-in;background:var(--raise);border-radius:2px;overflow:hidden}
+.ph img{width:100%;transition:transform .5s ease,filter .3s}
+.ph:hover img{transform:scale(1.015);filter:brightness(1.06)}
+.ph:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.cap{display:grid;gap:2px;padding-top:12px}
+.cap .tt{font-weight:600;font-size:16px;line-height:1.35}
+.cap .mt{font-size:13.5px;color:var(--muted)}
+.cap q{font-size:14.5px;color:#b5b0a8;margin-top:4px;quotes:"“" "”";display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* about */
-.about{border-top:1px solid var(--rule);padding:88px 0 96px}
-.about .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
-@media (max-width:820px){.about .cols{grid-template-columns:1fr}}
-.about h2{font:400 clamp(36px,5vw,60px)/1.02 var(--display);margin:0;text-wrap:balance}
-.about h2 i{color:var(--safelight)}
-.about p{margin:0 0 18px;color:#cfcac1;max-width:60ch}
-.facts{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;margin:28px 0 0;font:400 13px/1.5 var(--mono);border-top:1px solid var(--rule);padding-top:20px}
-.facts dt{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:11px;padding-top:2px}
-.facts dd{margin:0;font-variant-numeric:tabular-nums}
-footer{border-top:1px solid var(--rule);padding:24px 0 40px;font:400 11px/1.5 var(--mono);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.about{border-top:1px solid var(--line);padding-block:clamp(64px,9vw,112px);scroll-margin-top:64px}
+.about .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,6vw,88px);align-items:start}
+@media (max-width:860px){.about .cols{grid-template-columns:1fr}}
+.about h2{font:400 clamp(36px,5vw,60px)/1.02 var(--display);margin:14px 0 0;text-wrap:balance}
+.about h2 em{font-style:normal;color:var(--accent)}
+.about .intro p{margin:22px 0 0;color:#cfcac2;max-width:46ch}
+.passions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.passions li{padding:22px 20px 22px 0;border-bottom:1px solid var(--line)}
+.passions li:nth-child(odd){border-right:1px solid var(--line)}
+.passions li:nth-child(even){padding-left:22px}
+.passions h3{font:400 24px/1.2 var(--display);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.passions h3::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.passions p{margin:0;color:var(--muted);font-size:15px;line-height:1.55}
+@media (max-width:520px){.passions{grid-template-columns:1fr}.passions li:nth-child(odd){border-right:0}.passions li:nth-child(even){padding-left:0}}
+.say{margin:28px 0 0;font-size:15px;color:var(--muted)}
+.say b{color:var(--text);font-weight:600}
+
+/* archive */
+.archive{border-top:1px solid var(--line);padding-block:clamp(56px,8vw,96px) 40px;scroll-margin-top:64px}
+.archive .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px;margin-bottom:28px}
+.archive h2{font:400 clamp(32px,4.6vw,54px)/1.05 var(--display);margin:14px 0 0}
+.archive .head p{margin:12px 0 0;color:#bdb8b0;max-width:52ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{font:500 14px/1 var(--body);text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--raise)}
+.chips a:hover{border-color:var(--accent);color:var(--accent)}
+.period{padding-top:36px;scroll-margin-top:64px}
+.ph-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+.ph-head h3{font:400 26px/1.2 var(--display);margin:0}
+.ph-head .count{font-size:14px;color:var(--muted)}
+.grid.compact{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.grid.compact li{margin:0}
+.grid.compact .ph{border-radius:1px}
+.grid.compact img{aspect-ratio:1;object-fit:cover;width:100%;height:100%}
+@media (max-width:520px){.grid.compact{grid-template-columns:repeat(3,1fr);gap:4px}}
+
+footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+footer a{text-decoration:none}footer a:hover{color:var(--text)}
 
 /* lightbox */
-.lb{position:fixed;inset:0;z-index:20;background:rgba(8,8,7,.96);display:none;grid-template-rows:1fr auto;padding:16px}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(10,10,11,.97);display:none;grid-template-rows:minmax(0,1fr) auto;padding:16px}
 .lb.open{display:grid}
 .lb .stage{display:flex;align-items:center;justify-content:center;min-height:0}
-.lb .stage img{max-height:calc(100vh - 120px);max-width:100%;width:auto;object-fit:contain}
-.lb .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 4px 4px;font:400 12px/1.4 var(--mono);color:var(--muted);letter-spacing:.06em;flex-wrap:wrap}
-.lb .bar strong{font:500 15px/1.3 var(--body);color:var(--ink);letter-spacing:0;display:block}
+.lb .stage img{max-height:100%;max-width:100%;width:auto;object-fit:contain}
+.lb .bar{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 24px;padding:16px 4px 4px;flex-wrap:wrap}
+.lb .info{max-width:70ch}
+.lb .info .n{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lb .info strong{display:block;font-weight:600;font-size:17px;margin-top:2px}
+.lb .info .m{font-size:14px;color:var(--muted)}
+.lb .info q{display:block;font-size:14.5px;color:#c4bfb7;margin-top:6px;quotes:"“" "”"}
 .lb .ctl{display:flex;gap:8px}
-.lb button{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--ink);border:1px solid #3a3835;padding:10px 14px;cursor:pointer}
-.lb button:hover{border-color:var(--safelight);color:var(--safelight)}
-
+.lb button{font:600 14px/1 var(--body);background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:12px 16px;cursor:pointer;min-width:44px}
+.lb button:hover{border-color:var(--accent);color:var(--accent)}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="mark" href="#top">{{MARK}}</a>
-  <nav aria-label="Series">{{NAV}}<a href="#about">About</a></nav>
+  <nav aria-label="Sections">{{NAV}}</nav>
 </div></header>
 
 <main id="top">
 <section class="hero wrap">
-  <p class="eyebrow">Phone photography · Mumbai &amp; elsewhere · {{YEARS}}</p>
-  <h1>Mostly <i>monochrome</i>,<br>usually <span class="red">caffeinated.</span></h1>
-  <p class="lede">Heritage stone in Mumbai's Fort district, domes and lattices in the Gulf, fog on the hills, and the quiet corner of a café table. Shot on a phone and finished in black and white, except when the sky insists otherwise.</p>
-  <div class="strip" aria-label="Contact sheet of selected frames">{{STRIP}}</div>
-  <div class="strip-note"><span>Contact sheet · {{TOTAL}} frames across {{ROLLS}} rolls</span><span class="pick">◯ {{KEEPER}}</span></div>
+  <span class="label">Phone photography · Mumbai &amp; elsewhere</span>
+  <h1>Mostly monochrome, usually <em>caffeinated.</em></h1>
+  <p class="lede">Quiet streets, old stone, fog on the hills and the corner of a café table. Photographs about light, shape and the calm in between.</p>
+  <ul class="facts"><li><b>{{TOTAL}}</b> photographs</li><li><b>{{SERIES_COUNT}}</b> featured series</li><li><b>{{YEARS}}</b></li></ul>
+  <div class="strip" aria-label="Selected frames">{{STRIP}}</div>
+  <p class="strip-note"><span>◯</span> {{KEEPER}}</p>
 </section>
 
-<div class="wrap">{{SECTIONS}}
-</div>
+<div class="wrap">{{FEATURED}}</div>
 
 <section class="about wrap" id="about">
   <div class="cols">
-    <h2>Empty streets,<br><i>good clicks.</i></h2>
-    <div>
-      <p>I photograph the city the way I drink my coffee: dark, strong, and without too much added. Most of what's here was made on walks through South Mumbai's old streets, on trips to Dubai, Abu Dhabi and Jaipur, and at the café tables in between.</p>
-      <p>Black and white is home base. It strips a building back to its shape and lets the light do the talking. Colour gets in only when a sunset makes a better argument.</p>
-      <dl class="facts">
-        <dt>Camera</dt><dd>Phone, finished in Lightroom</dd>
-        <dt>Based in</dt><dd>Mumbai, India</dd>
-        <dt>Instagram</dt><dd>{{HANDLE}} (on a break)</dd>
-      </dl>
+    <div class="intro">
+      <span class="label">About me</span>
+      <h2>Slow mornings, quiet <em>frames.</em></h2>
+      <p>I'm a phone photographer based in Mumbai, drawn to the moments most people walk past: an empty street before the city wakes, a pattern on an old wall, steam rising off a cup. I shoot mostly in black and white because it strips a scene back to light and shape, and lets the noise fall away.</p>
+      <p class="say">Find me on Instagram at <b>{{HANDLE}}</b></p>
     </div>
+    <ul class="passions" aria-label="What I love">
+      <li><h3>Coffee</h3><p>Every walk starts with a cup. Most of my best frames happen somewhere between the first sip and the last.</p></li>
+      <li><h3>Photography</h3><p>A phone in my pocket and an eye out for the frame. No heavy gear, just paying attention.</p></li>
+      <li><h3>Minimalism</h3><p>Fewer things in the frame, more room to breathe. If it doesn't add to the picture, it goes.</p></li>
+      <li><h3>Abstract clicks</h3><p>Textures, lines and shadows that don't need a name to be worth a second look.</p></li>
+      <li><h3>Silence</h3><p>Early streets, empty corridors, the pause before a place fills up.</p></li>
+      <li><h3>Peace</h3><p>What I'm really chasing in every photograph, and what I hope you feel looking at them.</p></li>
+    </ul>
   </div>
+</section>
+
+<section class="archive wrap" id="archive">
+  <div class="head">
+    <div>
+      <span class="label">The archive · {{ARCHIVE_TOTAL}} photos</span>
+      <h2>From the feed</h2>
+      <p>Every other photograph I've posted, grouped by when it went up. Tap any one to see it large.</p>
+    </div>
+    <nav class="chips" aria-label="Archive periods">{{ARCHIVE_NAV}}</nav>
+  </div>
+  {{ARCHIVE}}
 </section>
 </main>
 
-<footer><div class="wrap"><span>© {{YEAR}} {{TITLE}}</span><span>All photographs by {{HANDLE}} · please ask before reuse</span></div></footer>
+<footer><div class="wrap"><span>© {{YEAR}} {{TITLE}} · All photographs by {{HANDLE}}. Please ask before reuse.</span><a href="#top">Back to top ↑</a></div></footer>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="stage"><img id="lbImg" alt=""></div>
   <div class="bar">
-    <div><span id="lbNo"></span><strong id="lbT"></strong><span id="lbM"></span></div>
-    <div class="ctl"><button id="lbPrev" type="button">← Prev</button><button id="lbNext" type="button">Next →</button><button id="lbClose" type="button">Close ✕</button></div>
+    <div class="info"><span class="n" id="lbNo"></span><strong id="lbT"></strong><span class="m" id="lbM"></span><q id="lbQ" hidden></q></div>
+    <div class="ctl"><button id="lbPrev" type="button" aria-label="Previous photo">←</button><button id="lbNext" type="button" aria-label="Next photo">→</button><button id="lbClose" type="button">Close</button></div>
   </div>
 </div>
 
 <script>
 const $=s=>document.querySelector(s);
 const lb=$('#lb'),lbImg=$('#lbImg');let L=[],li=0,lastFocus=null;
-function lbShow(n){li=(n+L.length)%L.length;const b=L[li];lbImg.src=b.dataset.big;lbImg.alt=b.dataset.t;
-  $('#lbNo').textContent='Frame '+b.dataset.no;$('#lbT').textContent=b.dataset.t;$('#lbM').textContent=b.dataset.m||'';}
+function lbShow(n){li=(n+L.length)%L.length;const b=L[li],d=b.dataset;lbImg.src=d.big;lbImg.alt=d.t;
+  $('#lbNo').textContent=(li+1)+' / '+L.length;$('#lbT').textContent=d.t;$('#lbM').textContent=d.m||'';
+  const q=$('#lbQ');q.textContent=d.q||'';q.hidden=!d.q;}
 function lbOpen(btn){L=[...document.querySelectorAll('.ph')];lastFocus=btn;lbShow(L.indexOf(btn));lb.classList.add('open');document.body.style.overflow='hidden';$('#lbClose').focus();}
 function lbClose(){lb.classList.remove('open');document.body.style.overflow='';lastFocus&&lastFocus.focus();}
 document.addEventListener('click',e=>{const b=e.target.closest('.ph');if(b)lbOpen(b);});
